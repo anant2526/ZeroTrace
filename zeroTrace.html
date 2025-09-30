@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zero Trace — Pure HTML/CSS/JS</title>
+  <style>
+    :root{
+      --blue:#2563eb;
+      --blue-600:#1e40af;
+      --gray-50:#F9FAFB;
+      --muted:#6b7280;
+      --card-bg:#ffffff;
+      --success:#16a34a;
+      --soft-blue:#eff6ff;
+      --soft-green:#ecfdf5;
+      --border:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;font-size:16px;background:var(--gray-50);color:#111}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{background:var(--blue-600);color:#fff;padding:16px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding:0 24px}
+    h1{font-size:20px;margin:0;font-weight:700}
+    nav{display:flex;gap:8px}
+    .tab{padding:8px 14px;border-radius:10px;font-weight:600;border:none;cursor:pointer}
+    .tab.active{background:#fff;color:var(--blue-600)}
+    .tab.inactive{background:var(--blue);color:#fff}
+    main{padding:20px 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    .space-y-6 > * + *{margin-top:24px}
+    .grid{display:grid;gap:16px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .device{border:1px solid var(--border);border-radius:10px;padding:14px;transition:box-shadow .15s}
+    .device:hover{box-shadow:0 6px 18px rgba(16,24,40,.06)}
+    .device img{width:100%;height:128px;object-fit:contain;margin-bottom:8px}
+    .muted{color:var(--muted);font-size:14px}
+    .btn{display:inline-block;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--blue-600);color:#fff;width:100%}
+    .btn.ghost{background:transparent;border:1px solid var(--blue-600);color:var(--blue-600)}
+    .btn.disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+    .status-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .dot.green{background:var(--success)}
+    .dot.gray{background:#9ca3af}
+    ol{margin:0;padding-left:20px;color:var(--blue-700)}
+    .logs .entry{border-left:4px solid var(--border);padding:12px;margin-bottom:12px;border-radius:6px;background:#fff}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px}
+    .tag.green{background:#dcfce7;color:#065f46}
+    .tag.blue{background:#eff6ff;color:#1e3a8a}
+    .tag.gray{background:#f3f4f6;color:#111827}
+    .muted-sm{font-size:13px;color:#6b7280}
+    .cert-grid{display:grid;gap:16px}
+    .cert-grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    .cert-thumb{background:var(--soft-blue);padding:12px;border-radius:8px;margin-bottom:10px}
+    .notice{padding:12px;border-radius:8px;margin-top:16px}
+    .notice.blue{background:var(--soft-blue);border:1px solid #bfdbfe;color:#1e3a8a}
+    .notice.green{background:var(--soft-green);border:1px solid #bbf7d0;color:#065f46}
+    footer{max-width:1100px;margin:18px auto;padding:0 24px;color:#6b7280;font-size:13px}
+    @media(max-width:900px){
+      .grid.cols-3{grid-template-columns:repeat(1,1fr)}
+      .cert-grid.cols-2{grid-template-columns:repeat(1,1fr)}
+      .header-row{padding:0 12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <h1>Zero Trace</h1>
+      <nav>
+        <button id="tab-devices" class="tab active">My Devices</button>
+        <button id="tab-logs" class="tab inactive">Deletion Logs</button>
+        <button id="tab-certs" class="tab inactive">Certifications</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Devices view -->
+    <section id="view-devices" class="space-y-6">
+      <div class="card">
+        <h2 style="margin:0 0 8px 0;font-size:18px">Connected Devices</h2>
+        <p class="muted" style="margin:0 0 16px 0">
+          Select a device to securely wipe its data. All connected storage devices will appear here automatically.
+        </p>
+
+        <div class="grid cols-3" id="devices-grid">
+          <div class="device" data-id="laptop">
+            <div class="status-row"><span class="dot green"></span><span class="muted">Connected</span></div>
+            <img src="https://placeholder-image-service.onrender.com/image/120x120?prompt=Laptop%20computer%20with%20secure%20data%20protection%20symbols&id=devices-1" alt="Laptop">
+            <h3 style="margin:0 0 6px 0">My Laptop (Windows)</h3>
+            <p class="muted-sm">500 GB SSD • Last connected: Today</p>
+            <button class="btn primary" data-action="wipe" data-device="My Laptop (Windows)">Secure Wipe</button>
+          </div>
+
+          <div class="device" data-id="external">
+            <div class="status-row"><span class="dot green"></span><span class="muted">Connected</span></div>
+            <img src="https://placeholder-image-service.onrender.com/image/120x120?prompt=External%20hard%20drive%20with%20USB%20connection&id=devices-2" alt="External Drive">
+            <h3 style="margin:0 0 6px 0">External Drive</h3>
+            <p class="muted-sm">1 TB HDD • Last connected: Today</p>
+            <button class="btn primary" data-action="wipe" data-device="External Drive">Secure Wipe</button>
+          </div>
+
+          <div class="device" data-id="phone">
+            <div class="status-row"><span class="dot gray"></span><span class="muted">Not Connected</span></div>
+            <img src="https://placeholder-image-service.onrender.com/image/120x120?prompt=Smartphone%20with%20security%20lock%20icon&id=devices-3" alt="Phone" style="opacity:.75">
+            <h3 style="margin:0 0 6px 0">My Phone (Android)</h3>
+            <p class="muted-sm">128 GB • Last connected: 2 days ago</p>
+            <button class="btn disabled" disabled>Connect Device</button>
+          </div>
+        </div>
+
+        <div class="notice blue" style="margin-top:18px">
+          <h4 style="margin:0 0 6px 0;color:inherit">How it works:</h4>
+          <ol style="margin:0">
+            <li>Connect your device to this computer</li>
+            <li>Select the device from the list above</li>
+            <li>Click "Secure Wipe" to permanently erase all data</li>
+            <li>Receive a certification once complete</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logs view -->
+    <section id="view-logs" style="display:none">
+      <div class="card logs">
+        <h2 style="margin:0 0 8px 0;font-size:18px">Deletion History</h2>
+        <p class="muted" style="margin:0 0 16px 0">View the history of all secure data wiping operations performed.</p>
+
+        <div id="logs-list">
+          <div class="entry" style="border-left:4px solid #10b981;padding:12px;margin-bottom:12px;border-radius:6px;background:#fff">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <h3 style="margin:0 0 4px 0">External Drive - Complete Wipe</h3>
+                <p class="muted-sm" style="margin:0">Today at 2:30 PM • 1 TB HDD</p>
+              </div>
+              <span class="tag green">Completed</span>
+            </div>
+            <p class="muted-sm" style="margin:8px 0 0 0">984,230 files securely erased • Certification #ZT-2023-0876</p>
+          </div>
+
+          <div class="entry" style="border-left:4px solid #3b82f6;padding:12px;margin-bottom:12px;border-radius:6px;background:#fff">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <h3 style="margin:0 0 4px 0">Laptop - Selective File Wipe</h3>
+                <p class="muted-sm" style="margin:0">Yesterday at 4:15 PM • 500 GB SSD</p>
+              </div>
+              <span class="tag blue">Verified</span>
+            </div>
+            <p class="muted-sm" style="margin:8px 0 0 0">12,456 files securely erased • Certification #ZT-2023-0875</p>
+          </div>
+
+          <div class="entry" style="border-left:4px solid #9ca3af;padding:12px;margin-bottom:12px;border-radius:6px;background:#fff">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <h3 style="margin:0 0 4px 0">Old Phone - Factory Reset</h3>
+                <p class="muted-sm" style="margin:0">3 days ago at 9:45 AM • 64 GB Storage</p>
+              </div>
+              <span class="tag gray">Archived</span>
+            </div>
+            <p class="muted-sm" style="margin:8px 0 0 0">Full device wipe completed • Certification #ZT-2023-0874</p>
+          </div>
+        </div>
+
+        <div class="notice" style="margin-top:12px;background:#f9fafb;border:1px solid #e5e7eb">
+          <h4 style="margin:0 0 6px 0">About Secure Deletion</h4>
+          <p class="muted-sm" style="margin:0">
+            Zero Trace uses military-grade algorithms to ensure your data is permanently unrecoverable.
+            Each operation follows the NIST 800-88 standards for media sanitization.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Certifications view -->
+    <section id="view-certs" style="display:none">
+      <div class="card">
+        <h2 style="margin:0 0 8px 0;font-size:18px">Data Wipe Certifications</h2>
+        <p class="muted" style="margin:0 0 16px 0">Your official certificates proving secure data destruction.</p>
+
+        <div class="cert-grid cols-2" id="certs-grid">
+          <div class="card" style="padding:12px">
+            <div class="cert-thumb"><img src="https://placeholder-image-service.onrender.com/image/200x150?prompt=Official%20certificate%20document%20with%20gold%20seal%20and%20blue%20ribbon&id=cert-1" alt="cert1" style="width:100%;height:120px;object-fit:contain"></div>
+            <h3 style="margin:0 0 6px 0">Certification #ZT-2023-0876</h3>
+            <p class="muted-sm" style="margin:0 0 10px 0">Issued: Today • External Drive (1 TB HDD)</p>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" data-action="view-cert" data-cert="ZT-2023-0876">View Details</button>
+              <button class="btn ghost" data-action="download-cert" data-cert="ZT-2023-0876">Download PDF</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px">
+            <div class="cert-thumb"><img src="https://placeholder-image-service.onrender.com/image/200x150?prompt=Professional%20data%20destruction%20certificate%20with%20security%20badge&id=cert-2" alt="cert2" style="width:100%;height:120px;object-fit:contain"></div>
+            <h3 style="margin:0 0 6px 0">Certification #ZT-2023-0875</h3>
+            <p class="muted-sm" style="margin:0 0 10px 0">Issued: Yesterday • Laptop (500 GB SSD)</p>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" data-action="view-cert" data-cert="ZT-2023-0875">View Details</button>
+              <button class="btn ghost" data-action="download-cert" data-cert="ZT-2023-0875">Download PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice green">
+          <h4 style="margin:0 0 6px 0;color:inherit">Your Data is Secure</h4>
+          <p class="muted-sm" style="margin:0">
+            Each certification provides legal proof that your data was permanently destroyed according to industry standards.
+            These documents can be used for compliance audits or legal requirements.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">Zero Trace UI converted to pure HTML/CSS/JS.</footer>
+
+  <script>
+    // Simple view router
+    const tabs = {
+      devices: document.getElementById('tab-devices'),
+      logs: document.getElementById('tab-logs'),
+      certs: document.getElementById('tab-certs')
+    };
+    const views = {
+      devices: document.getElementById('view-devices'),
+      logs: document.getElementById('view-logs'),
+      certs: document.getElementById('view-certs')
+    };
+
+    function setView(name){
+      // tabs
+      Object.keys(tabs).forEach(k => {
+        tabs[k].classList.toggle('active', k === name);
+        tabs[k].classList.toggle('inactive', k !== name);
+      });
+      // views
+      Object.keys(views).forEach(k => {
+        views[k].style.display = (k === name) ? '' : 'none';
+      });
+      // focus
+      if(name === 'logs') document.getElementById('logs-list').scrollIntoView({behavior:'smooth'});
+    }
+
+    tabs.devices.addEventListener('click', () => setView('devices'));
+    tabs.logs.addEventListener('click', () => setView('logs'));
+    tabs.certs.addEventListener('click', () => setView('certs'));
+
+    // Wipe action: confirm -> add a log entry and a cert entry
+    const logsList = document.getElementById('logs-list');
+    const certsGrid = document.getElementById('certs-grid');
+
+    function addLog({title, timeText, sizeText, status, details, certId}){
+      const div = document.createElement('div');
+      div.className = 'entry';
+      const color = status === 'Completed' ? '#10b981' : (status === 'Verified' ? '#3b82f6' : '#9ca3af');
+      div.style.borderLeft = '4px solid '+color;
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <h3 style="margin:0 0 4px 0">${title}</h3>
+            <p class="muted-sm" style="margin:0">${timeText} • ${sizeText}</p>
+          </div>
+          <span class="tag ${status==='Completed'?'green':(status==='Verified'?'blue':'gray')}">${status}</span>
+        </div>
+        <p class="muted-sm" style="margin:8px 0 0 0">${details} • Certification #${certId}</p>
+      `;
+      logsList.prepend(div);
+    }
+
+    function addCert({certId, issued, device, imgSrc}){
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.padding = '12px';
+      card.innerHTML = `
+        <div class="cert-thumb"><img src="${imgSrc}" alt="${certId}" style="width:100%;height:120px;object-fit:contain"></div>
+        <h3 style="margin:0 0 6px 0">Certification #${certId}</h3>
+        <p class="muted-sm" style="margin:0 0 10px 0">Issued: ${issued} • ${device}</p>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" data-action="view-cert" data-cert="${certId}">View Details</button>
+          <button class="btn ghost" data-action="download-cert" data-cert="${certId}">Download PDF</button>
+        </div>
+      `;
+      certsGrid.prepend(card);
+    }
+
+    // wire up wipe buttons
+    document.querySelectorAll('[data-action="wipe"]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const deviceName = btn.getAttribute('data-device') || 'Device';
+        const confirmed = confirm('Proceed with secure wipe for ' + deviceName + '? This will permanently erase data.');
+        if(!confirmed) return;
+        // simulate operation
+        btn.disabled = true;
+        btn.textContent = 'Wiping...';
+        setTimeout(() => {
+          const now = new Date();
+          const timeText = now.toLocaleString();
+          const certId = 'ZT-' + now.getFullYear() + '-' + Math.floor(Math.random()*9000+1000);
+          addLog({
+            title: deviceName + ' - Complete Wipe',
+            timeText,
+            sizeText: 'Varies',
+            status: 'Completed',
+            details: 'Files securely erased',
+            certId
+          });
+          addCert({
+            certId,
+            issued: 'Today',
+            device: deviceName,
+            imgSrc: 'https://placeholder-image-service.onrender.com/image/200x150?prompt=Certificate&id=' + encodeURIComponent(certId)
+          });
+          btn.textContent = 'Secure Wipe';
+          btn.disabled = false;
+          alert('Secure wipe complete. Certification generated: ' + certId);
+        }, 1200);
+      });
+    });
+
+    // view / download cert handlers (basic placeholders)
+    document.body.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action="view-cert"],[data-action="download-cert"]');
+      if(!el) return;
+      const action = el.getAttribute('data-action');
+      const cert = el.getAttribute('data-cert');
+      if(action === 'view-cert'){
+        alert('Viewing details for ' + cert);
+      } else {
+        alert('Downloading PDF for ' + cert);
+        // placeholder: in a real app you'd fetch/stream a PDF file
+      }
+    });
+
+    // initial view
+    setView('devices');
+  </script>
+</body>
+</html>
+```
