@@ -24,11 +24,4 @@ This tool helps prevent data recovery using forensic or recovery software, makin
 - *(Optional)*: **tkinter** or **Flask** for GUI or web-based interface  
 - *(Optional)*: **AI Module** for adaptive wipe suggestion  
 
----
 
-## ⚡ Installation
-
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/yourusername/secure-data-wiper.git
-   cd secure-data-wiper
